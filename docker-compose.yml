@@ -1,0 +1,39 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: jairakshak
+      POSTGRES_USER: jairakshak
+      POSTGRES_PASSWORD: jairakshak
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U jairakshak -d jairakshak"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+    environment:
+      DATABASE_URL: postgresql+psycopg://jairakshak:jairakshak@postgres:5432/jairakshak
+      JWT_SECRET: ${JWT_SECRET:-replace-with-a-long-random-production-secret}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8000}
+      LLM_API_URL: ${LLM_API_URL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      WEATHER_API_URL: ${WEATHER_API_URL:-}
+      WEATHER_API_KEY: ${WEATHER_API_KEY:-}
+      RAG_DOCUMENTS_DIR: /app/data/government-documents
+    volumes:
+      - ./data/government-documents:/app/data/government-documents:ro
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  postgres-data:

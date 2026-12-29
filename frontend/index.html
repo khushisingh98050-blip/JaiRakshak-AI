@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07111f">
+  <title>JaiRakshak AI | Urban Flood Command Centre</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="/styles.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="#"><span class="brand-mark">J</span><span>JaiRakshak AI<small>Urban Flood Command</small></span></a>
+    <nav>
+      <button class="nav-item active" data-view="overview">Command overview</button>
+      <button class="nav-item" data-view="rainfall">Rainfall monitoring</button>
+      <button class="nav-item" data-view="drainage">Drainage network</button>
+      <button class="nav-item" data-view="incidents">Incident command</button>
+      <button class="nav-item" data-view="recovery">Post-flood recovery</button>
+      <button class="nav-item" data-view="assistant">AI assistant</button>
+    </nav>
+    <div class="system-status"><span class="pulse"></span><div><b id="system-label">Connecting</b><small id="system-detail">Checking command services</small></div></div>
+  </aside>
+
+  <main>
+    <header>
+      <div><div class="eyebrow">Government Smart City Command Centre</div><h1 id="page-title">Urban flood operations</h1></div>
+      <div class="header-actions">
+        <button id="role-chip" class="chip">Citizen</button>
+        <button id="notification-button" class="icon-button" aria-label="Notifications">●<span id="notification-count">0</span></button>
+        <button id="auth-button" class="primary-button">Sign in</button>
+      </div>
+    </header>
+
+    <section id="alert-banner" class="alert-banner" hidden></section>
+
+    <section class="metrics-grid">
+      <article class="metric-card"><span>Active incidents</span><strong id="incident-count">—</strong><small>Live incident register</small></article>
+      <article class="metric-card"><span>Rainfall stations</span><strong id="station-count">—</strong><small>Configured sensor feeds</small></article>
+      <article class="metric-card"><span>Drainage alerts</span><strong id="drainage-count">—</strong><small>Requires operational input</small></article>
+      <article class="metric-card"><span>System status</span><strong id="system-health">—</strong><small id="system-time">Checking now</small></article>
+    </section>
+
+    <section class="dashboard-grid">
+      <article class="panel map-panel">
+        <div class="panel-heading"><div><span class="eyebrow">Geospatial operations</span><h2>City situational map</h2></div><button id="locate-button" class="ghost-button">Use my location</button></div>
+        <div id="map"></div>
+        <div class="map-legend"><span><i class="dot green"></i>Normal</span><span><i class="dot amber"></i>Watch</span><span><i class="dot red"></i>Critical</span></div>
+      </article>
+      <article class="panel">
+        <div class="panel-heading"><div><span class="eyebrow">Analytics</span><h2>Rainfall & water level</h2></div><span class="live-label">Live API</span></div>
+        <canvas id="rain-chart"></canvas>
+        <p id="chart-status" class="muted">Configure and connect a live weather or sensor feed.</p>
+      </article>
+      <article class="panel incidents-panel">
+        <div class="panel-heading"><div><span class="eyebrow">Response desk</span><h2>Incident register</h2></div><button id="report-button" class="ghost-button">Report incident</button></div>
+        <div id="incident-list" class="incident-list"><p class="muted">Sign in to load incident records.</p></div>
+      </article>
+      <article class="panel assistant-panel">
+        <div class="panel-heading"><div><span class="eyebrow">Multilingual support</span><h2>JaiRakshak assistant</h2></div><button id="voice-button" class="ghost-button">🎙 Voice</button></div>
+        <div id="assistant-output" class="assistant-output">Ask in English, हिन्दी or Hinglish. Responses are grounded in verified government documents when available.</div>
+        <form id="assistant-form"><select id="language-select" aria-label="Response language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="hinglish">Hinglish</option></select><input id="assistant-input" aria-label="Question" placeholder="Ask about floods, drains or safe routes"><button class="primary-button">Ask</button></form>
+      </article>
+    </section>
+
+    <section id="data-notice" class="data-notice">No operational live readings are shown until a configured source is connected.</section>
+  </main>
+
+  <dialog id="auth-dialog">
+    <form id="auth-form" method="dialog">
+      <button type="button" class="close-button" data-close>×</button>
+      <span class="eyebrow">Secure access</span><h2 id="auth-title">Sign in</h2>
+      <label>Full name <input id="full-name" autocomplete="name" minlength="2"></label>
+      <label>Email <input id="email" type="email" autocomplete="email" required></label>
+      <label>Password <input id="password" type="password" autocomplete="current-password" minlength="12" required></label>
+      <p id="auth-error" class="error" aria-live="polite"></p>
+      <button id="auth-submit" class="primary-button">Continue</button>
+      <button type="button" id="auth-switch" class="text-button">Create an account</button>
+    </form>
+  </dialog>
+
+  <dialog id="incident-dialog">
+    <form id="incident-form" method="dialog">
+      <button type="button" class="close-button" data-close>×</button>
+      <span class="eyebrow">Citizen reporting</span><h2>Report a flood incident</h2>
+      <label>Title <input id="incident-title" required minlength="3"></label>
+      <label>Description <textarea id="incident-description" required minlength="10" rows="4"></textarea></label>
+      <div class="form-row"><label>Latitude <input id="incident-lat" type="number" min="-90" max="90" step="any" required></label><label>Longitude <input id="incident-lng" type="number" min="-180" max="180" step="any" required></label></div>
+      <p id="incident-error" class="error"></p>
+      <button class="primary-button">Submit incident</button>
+    </form>
+  </dialog>
+</body>
+</html>
